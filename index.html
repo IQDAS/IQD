@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#1a1a18">
+<meta name="description" content="Ambiente di scrittura filosofica secondo i principi dell'Idealismo Quantico Dialogico — Antonino Sala">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="IQD Scrittura">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<title>IQD Scrittura — Antonino Sala</title>
+<style>
+:root {
+  --bg: #0f0f0d;
+  --surface: #1a1a18;
+  --surface2: #232321;
+  --surface3: #2c2c29;
+  --border: rgba(255,255,255,0.08);
+  --border-strong: rgba(255,255,255,0.15);
+  --text: #e8e6df;
+  --text-sec: #9e9c95;
+  --text-muted: #5e5c56;
+  --accent: #c8a96e;
+  --accent-bg: rgba(200,169,110,0.12);
+  --accent-border: rgba(200,169,110,0.3);
+  --radius: 8px;
+  --font-serif: 'Georgia', 'Times New Roman', serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; overflow: hidden; background: var(--bg); color: var(--text); font-family: var(--font-sans); }
+
+/* LAYOUT */
+#app { display: flex; flex-direction: column; height: 100%; padding-top: var(--safe-top); }
+.topbar { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px; border-bottom: 0.5px solid var(--border); background: var(--surface); flex-shrink: 0; gap: 8px; }
+.topbar-left { display: flex; align-items: center; gap: 10px; }
+.app-title { font-size: 13px; font-weight: 600; color: var(--accent); letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; }
+.genre-tabs { display: flex; gap: 4px; }
+.gtab { font-size: 11px; padding: 4px 10px; border: 0.5px solid var(--border); border-radius: 999px; background: transparent; color: var(--text-sec); cursor: pointer; transition: all 0.15s; white-space: nowrap; }
+.gtab.active { background: var(--accent-bg); color: var(--accent); border-color: var(--accent-border); }
+.topbar-right { display: flex; gap: 6px; }
+.icon-btn { width: 32px; height: 32px; border: 0.5px solid var(--border); border-radius: var(--radius); background: transparent; color: var(--text-sec); cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 15px; transition: all 0.15s; flex-shrink: 0; }
+.icon-btn:hover { background: var(--surface3); color: var(--text); border-color: var(--border-strong); }
+
+/* MAIN */
+.main { display: flex; flex: 1; overflow: hidden; }
+.editor-col { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+#titolo { width: 100%; padding: 14px 18px 10px; font-size: 17px; font-weight: 600; border: none; outline: none; background: transparent; color: var(--text); font-family: var(--font-serif); border-bottom: 0.5px solid var(--border); flex-shrink: 0; }
+#titolo::placeholder { color: var(--text-muted); }
+#editor { flex: 1; width: 100%; padding: 16px 18px; font-size: 15px; line-height: 1.85; border: none; outline: none; resize: none; background: transparent; color: var(--text); font-family: var(--font-serif); overflow-y: auto; }
+#editor::placeholder { color: var(--text-muted); }
+.statusbar { display: flex; gap: 14px; padding: 7px 18px; border-top: 0.5px solid var(--border); background: var(--surface); flex-shrink: 0; padding-bottom: calc(7px + var(--safe-bottom)); }
+.sb { font-size: 11px; color: var(--text-muted); display: flex; align-items: center; gap: 4px; }
+
+/* SIDEBAR */
+.sidebar { width: 270px; border-left: 0.5px solid var(--border); background: var(--surface); display: flex; flex-direction: column; overflow-y: auto; flex-shrink: 0; }
+.sidebar::-webkit-scrollbar { width: 4px; }
+.sidebar::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 2px; }
+.sec { border-bottom: 0.5px solid var(--border); }
+.sec-hdr { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; cursor: pointer; user-select: none; }
+.sec-hdr span { font-size: 10px; font-weight: 600; color: var(--text-muted); letter-spacing: 0.1em; text-transform: uppercase; }
+.sec-hdr i { font-size: 13px; color: var(--text-muted); transition: transform 0.2s; }
+.sec-hdr.collapsed i { transform: rotate(-90deg); }
+.sec-body { padding: 0 14px 12px; }
+.chip-grid { display: flex; flex-wrap: wrap; gap: 5px; }
+.chip { font-size: 11px; padding: 4px 9px; border-radius: 999px; border: 0.5px solid var(--border); background: var(--surface2); color: var(--text-sec); cursor: pointer; transition: all 0.15s; }
+.chip:hover, .chip.used { background: var(--accent-bg); color: var(--accent); border-color: var(--accent-border); }
+.aph-card { background: var(--surface2); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 10px 12px; font-size: 12px; line-height: 1.65; color: var(--text-sec); cursor: pointer; margin-bottom: 6px; transition: all 0.15s; font-family: var(--font-serif); }
+.aph-card:last-child { margin-bottom: 0; }
+.aph-card:hover { border-color: var(--accent-border); color: var(--text); }
+.aph-label { font-size: 9px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.09em; margin-bottom: 5px; font-family: var(--font-sans); }
+.gen-btn { width: 100%; padding: 9px 12px; border: 0.5px solid var(--border-strong); border-radius: var(--radius); background: var(--surface2); color: var(--text); font-size: 12px; cursor: pointer; display: flex; align-items: center; gap: 7px; transition: all 0.15s; margin-bottom: 6px; font-family: var(--font-sans); text-align: left; }
+.gen-btn:last-child { margin-bottom: 0; }
+.gen-btn:hover { background: var(--accent-bg); color: var(--accent); border-color: var(--accent-border); }
+.gen-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.gen-btn i { font-size: 14px; flex-shrink: 0; }
+
+/* AI OUTPUT */
+.ai-panel { border-top: 0.5px solid var(--accent-border); background: var(--surface); display: none; flex-direction: column; flex-shrink: 0; max-height: 220px; }
+.ai-panel.visible { display: flex; }
+.ai-panel-hdr { display: flex; align-items: center; justify-content: space-between; padding: 8px 14px 4px; }
+.ai-panel-label { font-size: 10px; font-weight: 600; color: var(--accent); letter-spacing: 0.08em; text-transform: uppercase; }
+.ai-panel-actions { display: flex; gap: 6px; }
+.ai-act-btn { font-size: 11px; padding: 3px 9px; border: 0.5px solid var(--border-strong); border-radius: var(--radius); background: transparent; color: var(--text-sec); cursor: pointer; transition: all 0.15s; }
+.ai-act-btn.primary { border-color: var(--accent-border); color: var(--accent); background: var(--accent-bg); }
+.ai-act-btn:hover { color: var(--text); border-color: var(--border-strong); }
+.ai-text { padding: 4px 14px 12px; font-size: 13px; line-height: 1.75; color: var(--text-sec); font-family: var(--font-serif); overflow-y: auto; flex: 1; }
+
+/* MOBILE BOTTOM NAV */
+.bottom-nav { display: none; flex-shrink: 0; }
+
+/* TOAST */
+.toast { position: fixed; bottom: calc(60px + var(--safe-bottom)); left: 50%; transform: translateX(-50%) translateY(20px); background: var(--surface3); border: 0.5px solid var(--border-strong); border-radius: var(--radius); padding: 8px 16px; font-size: 12px; color: var(--text); opacity: 0; transition: all 0.25s; pointer-events: none; white-space: nowrap; z-index: 100; }
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* PANEL OVERLAY (mobile) */
+.panel-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 50; }
+.panel-overlay.visible { display: block; }
+.panel-drawer { position: fixed; right: 0; top: 0; bottom: 0; width: min(290px, 90vw); background: var(--surface); border-left: 0.5px solid var(--border); z-index: 51; overflow-y: auto; transform: translateX(100%); transition: transform 0.25s; padding-top: var(--safe-top); padding-bottom: var(--safe-bottom); }
+.panel-drawer.open { transform: translateX(0); }
+.drawer-close { width: 100%; padding: 12px 16px; border: none; background: transparent; color: var(--text-sec); font-size: 13px; text-align: left; cursor: pointer; border-bottom: 0.5px solid var(--border); display: flex; align-items: center; gap: 8px; font-family: var(--font-sans); }
+
+/* RESPONSIVE */
+@media (max-width: 700px) {
+  .sidebar { display: none; }
+  .bottom-nav { display: flex; border-top: 0.5px solid var(--border); background: var(--surface); padding: calc(8px) 16px; padding-bottom: calc(8px + var(--safe-bottom)); gap: 8px; justify-content: space-around; }
+  .bnav-btn { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; border: none; background: transparent; color: var(--text-muted); cursor: pointer; font-size: 9px; font-family: var(--font-sans); padding: 4px; border-radius: var(--radius); transition: all 0.15s; }
+  .bnav-btn i { font-size: 20px; }
+  .bnav-btn.active { color: var(--accent); }
+  .genre-tabs { display: none; }
+  .topbar { padding: 8px 12px; }
+}
+@media (min-width: 701px) {
+  .panel-overlay, .panel-drawer { display: none !important; }
+}
+.claude-btn { border-color: var(--accent-border) !important; color: var(--accent) !important; }
+.claude-btn:hover { background: var(--accent-bg) !important; }
+.claude-bnav { color: var(--accent) !important; }
+</style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.9.0/dist/tabler-icons.min.css">
+</head>
+<body>
+<div id="app">
+
+  <div class="topbar">
+    <div class="topbar-left">
+      <span class="app-title">IQD</span>
+      <div class="genre-tabs" id="genre-tabs">
+        <button class="gtab active" onclick="setGenre(this,'saggio')">Saggio</button>
+        <button class="gtab" onclick="setGenre(this,'articolo')">Articolo</button>
+        <button class="gtab" onclick="setGenre(this,'aforisma')">Aforisma</button>
+        <button class="gtab" onclick="setGenre(this,'discorso')">Discorso</button>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <button class="icon-btn claude-btn" onclick="sendToClaude()" title="Apri in Claude.ai per revisione AI"><i class="ti ti-brand-claude"></i></button>
+      <button class="icon-btn" onclick="copyText()" title="Copia testo"><i class="ti ti-copy"></i></button>
+      <button class="icon-btn" onclick="saveLocal()" title="Salva bozza"><i class="ti ti-device-floppy"></i></button>
+      <button class="icon-btn" onclick="clearAll()" title="Nuovo testo"><i class="ti ti-file-plus"></i></button>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="editor-col">
+      <input type="text" id="titolo" placeholder="Titolo…">
+      <textarea id="editor" placeholder="Inizia a scrivere — o apri il pannello strumenti per generare il testo secondo i principi IQD…" spellcheck="true" lang="it"></textarea>
+      <div class="statusbar">
+        <span class="sb"><i class="ti ti-text-size" style="font-size:13px"></i> <span id="wc">0 parole</span></span>
+        <span class="sb"><i class="ti ti-clock" style="font-size:13px"></i> <span id="rt">0 min</span></span>
+        <span class="sb" id="genre-sb">Saggio</span>
+        <span class="sb" id="save-indicator" style="margin-left:auto"></span>
+      </div>
+    </div>
+
+    <!-- SIDEBAR (desktop) -->
+    <div class="sidebar" id="sidebar-desktop">
+      <div id="sidebar-content"></div>
+    </div>
+  </div>
+
+  <!-- AI OUTPUT PANEL -->
+  <div class="ai-panel" id="ai-panel">
+    <div class="ai-panel-hdr">
+      <span class="ai-panel-label" id="ai-label">Suggerimento</span>
+      <div class="ai-panel-actions">
+        <button class="ai-act-btn primary" id="insert-btn" onclick="insertAI()" style="display:none">+ Inserisci</button>
+        <button class="ai-act-btn" onclick="closeAI()">✕</button>
+      </div>
+    </div>
+    <div class="ai-text" id="ai-text"></div>
+  </div>
+
+  <!-- BOTTOM NAV (mobile) -->
+  <div class="bottom-nav">
+    <button class="bnav-btn active" onclick="mobileTab('editor',this)"><i class="ti ti-pencil"></i>Scrivi</button>
+    <button class="bnav-btn" onclick="openDrawer()"><i class="ti ti-layout-sidebar-right"></i>Strumenti</button>
+    <button class="bnav-btn" onclick="mobileGenerate()"><i class="ti ti-sparkles"></i>Genera</button>
+    <button class="bnav-btn claude-bnav" onclick="sendToClaude()"><i class="ti ti-brand-claude"></i>Claude</button>
+    <button class="bnav-btn" onclick="copyText()"><i class="ti ti-copy"></i>Copia</button>
+  </div>
+
+</div>
+
+<!-- MOBILE DRAWER -->
+<div class="panel-overlay" id="overlay" onclick="closeDrawer()"></div>
+<div class="panel-drawer" id="drawer">
+  <button class="drawer-close" onclick="closeDrawer()"><i class="ti ti-x"></i> Chiudi strumenti</button>
+  <div id="drawer-content"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const ANTHROPIC_KEY_PLACEHOLDER = ''; // la chiave viene iniettata via config o prompt utente
+
+let currentGenre = 'saggio';
+let lastAiText = '';
+let apiKey = localStorage.getItem('iqd_api_key') || '';
+
+const editor = document.getElementById('editor');
+const titolo = document.getElementById('titolo');
+
+// ── SIDEBAR HTML ──────────────────────────────────────────────────────────
+function sidebarHTML() {
+  return `
+  <div class="sec">
+    <div class="sec-hdr" onclick="toggleSec(this)">
+      <span>Genere (mobile)</span><i class="ti ti-chevron-down"></i>
+    </div>
+    <div class="sec-body" style="display:flex;flex-wrap:wrap;gap:5px">
+      <button class="chip" onclick="setGenreChip('saggio')">Saggio</button>
+      <button class="chip" onclick="setGenreChip('articolo')">Articolo</button>
+      <button class="chip" onclick="setGenreChip('aforisma')">Aforisma</button>
+      <button class="chip" onclick="setGenreChip('discorso')">Discorso</button>
+    </div>
+  </div>
+  <div class="sec">
+    <div class="sec-hdr" onclick="toggleSec(this)">
+      <span>Nuclei IQD</span><i class="ti ti-chevron-down"></i>
+    </div>
+    <div class="sec-body">
+      <div class="chip-grid" id="chips-inner">
+        ${[
+          ['dialogo come sostanza ontologica','Dialogo ontologico'],
+          ['indeterminazione quantistica come fondamento','Indeterminazione'],
+          ['libertà relazionale','Libertà relazionale'],
+          ['coscienza come campo dialogico','Campo dialogico'],
+          ['realismo critico dialogico','Realismo critico'],
+          ['identità come processo aperto','Identità processuale'],
+          ['liberalismo classico hayekiano','Liberalismo hayekiano'],
+          ['tradizione cattolica siciliana','Tradizione siciliana'],
+          ['ordine spontaneo','Ordine spontaneo'],
+          ['critica al collettivismo','Critica al collettivismo'],
+          ['dottrina sociale della Chiesa','Dottrina sociale'],
+          ['umanesimo europeo','Umanesimo europeo'],
+        ].map(([val,label]) => `<span class="chip" onclick="insertConcept(this,'${val}')">${label}</span>`).join('')}
+      </div>
+    </div>
+  </div>
+  <div class="sec">
+    <div class="sec-hdr" onclick="toggleSec(this)">
+      <span>Strutture aforistiche</span><i class="ti ti-chevron-down"></i>
+    </div>
+    <div class="sec-body">
+      <div class="aph-card" onclick="insertTemplate('neg-aff')">
+        <div class="aph-label">Negazione + Affermazione</div>
+        Non è [premessa convenzionale], ma [verità IQD]:
+      </div>
+      <div class="aph-card" onclick="insertTemplate('paradox')">
+        <div class="aph-label">Paradosso rivelatore</div>
+        Il paradosso fondamentale è che…
+      </div>
+      <div class="aph-card" onclick="insertTemplate('incipit')">
+        <div class="aph-label">Incipit diretto</div>
+        Il problema non è [X]. Il problema è che abbiamo smesso di porlo.
+      </div>
+      <div class="aph-card" onclick="insertTemplate('voegelin')">
+        <div class="aph-label">Apertura voegeliniana</div>
+        La crisi di [fenomeno] è anzitutto una crisi pneumatica, non politica.
+      </div>
+    </div>
+  </div>
+  <div class="sec">
+    <div class="sec-hdr" onclick="toggleSec(this)">
+      <span>Genera con AI</span><i class="ti ti-chevron-down"></i>
+    </div>
+    <div class="sec-body" style="padding-top:4px">
+      <button class="gen-btn" id="btn-apertura" onclick="generateAI('apertura')"><i class="ti ti-arrow-bar-right"></i>Genera apertura</button>
+      <button class="gen-btn" id="btn-sviluppo" onclick="generateAI('sviluppo')"><i class="ti ti-arrows-right"></i>Sviluppa argomento</button>
+      <button class="gen-btn" id="btn-conclusione" onclick="generateAI('conclusione')"><i class="ti ti-flag"></i>Genera conclusione</button>
+      <button class="gen-btn" id="btn-aforisma" onclick="generateAI('aforisma')"><i class="ti ti-quote"></i>Aforisma IQD</button>
+      <button class="gen-btn" id="btn-critica" onclick="generateAI('critica')"><i class="ti ti-zoom-question"></i>Revisione critica</button>
+    </div>
+  </div>
+  <div class="sec">
+    <div class="sec-hdr" onclick="toggleSec(this)">
+      <span>Impostazioni API</span><i class="ti ti-chevron-down"></i>
+    </div>
+    <div class="sec-body" style="gap:6px;display:flex;flex-direction:column">
+      <div style="font-size:11px;color:var(--text-muted);line-height:1.5">Inserisci la tua chiave API Anthropic per abilitare la generazione AI.</div>
+      <input type="password" id="api-key-input" placeholder="sk-ant-…" value="${apiKey}"
+        style="width:100%;padding:7px 10px;font-size:12px;border:0.5px solid var(--border-strong);border-radius:var(--radius);background:var(--surface3);color:var(--text);outline:none;font-family:var(--font-sans)"
+        onchange="saveApiKey(this.value)">
+      <div style="font-size:10px;color:var(--text-muted)">La chiave è salvata solo su questo dispositivo.</div>
+    </div>
+  </div>`;
+}
+
+function buildSidebars() {
+  const html = sidebarHTML();
+  document.getElementById('sidebar-desktop').innerHTML = html;
+  document.getElementById('drawer-content').innerHTML = html;
+}
+buildSidebars();
+
+// ── STATS ─────────────────────────────────────────────────────────────────
+editor.addEventListener('input', () => { updateStats(); autoSave(); });
+titolo.addEventListener('input', autoSave);
+
+function updateStats() {
+  const text = editor.value.trim();
+  const words = text ? text.split(/\s+/).length : 0;
+  const rt = Math.max(1, Math.round(words / 200));
+  document.getElementById('wc').textContent = words + ' ' + (words === 1 ? 'parola' : 'parole');
+  document.getElementById('rt').textContent = rt + ' min';
+}
+
+// ── GENRE ─────────────────────────────────────────────────────────────────
+function setGenre(btn, genre) {
+  currentGenre = genre;
+  document.querySelectorAll('.gtab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('genre-sb').textContent = btn.textContent;
+}
+function setGenreChip(genre) {
+  currentGenre = genre;
+  document.getElementById('genre-sb').textContent = genre.charAt(0).toUpperCase() + genre.slice(1);
+  showToast('Genere: ' + genre);
+}
+
+// ── INSERT ────────────────────────────────────────────────────────────────
+function insertConcept(chip, concept) {
+  chip.classList.toggle('used');
+  const pos = editor.selectionStart;
+  const val = editor.value;
+  const pre = val[pos-1] && val[pos-1] !== ' ' && val[pos-1] !== '\n' ? ' ' : '';
+  editor.value = val.slice(0,pos) + pre + concept + val.slice(pos);
+  editor.selectionStart = editor.selectionEnd = pos + pre.length + concept.length;
+  editor.focus(); updateStats();
+}
+
+function insertTemplate(type) {
+  const t = {
+    'neg-aff': 'Non è [premessa convenzionale], ma [verità IQD]: ',
+    'paradox': 'Il paradosso fondamentale è che ',
+    'incipit': 'Il problema non è [X]. Il problema è che ',
+    'voegelin': 'La crisi di [fenomeno] è anzitutto una crisi pneumatica, non politica. '
+  };
+  const val = editor.value;
+  const sep = val.length > 0 && val[val.length-1] !== '\n' ? '\n\n' : '';
+  editor.value = val + sep + t[type];
+  editor.focus(); editor.scrollTop = editor.scrollHeight; updateStats();
+}
+
+// ── AI ────────────────────────────────────────────────────────────────────
+function getApiKey() {
+  const inp = document.getElementById('api-key-input');
+  return (inp ? inp.value.trim() : '') || apiKey;
+}
+function saveApiKey(val) {
+  apiKey = val;
+  localStorage.setItem('iqd_api_key', val);
+  showToast('Chiave API salvata');
+}
+
+async function generateAI(type) {
+  const key = getApiKey();
+  if (!key) { showToast('Inserisci la chiave API nelle Impostazioni'); return; }
+
+  const tit = titolo.value.trim();
+  const txt = editor.value.trim();
+  const usedChips = [...document.querySelectorAll('.chip.used')].map(c => c.textContent).join(', ') || 'libertà, dialogo, IQD';
+
+  const prompts = {
+    apertura: `Sei Antonino Sala, filosofo e saggista siciliano, autore dell'Idealismo Quantico Dialogico (IQD). Scrivi un'apertura per un ${currentGenre} dal titolo "${tit||'[da definire]'}". Stile: registro accademico-saggistico elevato, aforismi con struttura "negazione dell'ovvio + affermazione del vero", riferimenti a Hayek, Voegelin, Toynbee, tradizione cattolica siciliana quando pertinente. Nuclei IQD da integrare: ${usedChips}. Contesto: "${txt.slice(0,200)||'nessuno'}". Scrivi solo l'apertura (3-5 righe), senza spiegazioni.`,
+    sviluppo: `Sei Antonino Sala, filosofo IQD. Continua e sviluppa il seguente testo per un ${currentGenre}: "${txt.slice(-300)||tit}". Mantieni: registro accademico, dialettica liberale-classica, apertura al dialogo ontologico IQD. Nuclei: ${usedChips}. Scrivi 4-6 righe di sviluppo argomentativo, senza introduzione.`,
+    conclusione: `Sei Antonino Sala, filosofo IQD. Scrivi la conclusione di un ${currentGenre} dal titolo "${tit||'[da definire]'}" che ha trattato: "${txt.slice(-300)||'il tema indicato'}". Struttura: sintesi aforistica + apertura a ulteriore dialogo + gancio IQD. Registro alto, non retorico. 3-4 righe. Solo la conclusione.`,
+    aforisma: `Genera 3 aforismi originali nello stile di Antonino Sala (IQD). Formula: negazione dell'ovvio + affermazione del vero. Temi: "${tit||txt.slice(0,100)||'libertà, dialogo, Sicilia, filosofia'}". Uno per riga, senza numerazione.`,
+    critica: `Sei un critico letterario che conosce lo stile di Antonino Sala. Analizza: "${txt.slice(0,600)||'nessun testo ancora'}". Fornisci: voto /10, un punto di forza specifico, un punto debole con suggerimento concreto. Max 5 righe. Diretto e onesto.`
+  };
+  const labels = { apertura:'Apertura proposta', sviluppo:'Sviluppo proposto', conclusione:'Conclusione proposta', aforisma:'Aforismi IQD', critica:'Revisione critica' };
+
+  setGenBtnsDisabled(true);
+  document.getElementById('ai-label').textContent = 'Elaborazione…';
+  document.getElementById('ai-text').textContent = '';
+  document.getElementById('insert-btn').style.display = 'none';
+  document.getElementById('ai-panel').classList.add('visible');
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' },
+      body: JSON.stringify({ model:'claude-sonnet-4-6', max_tokens:1000, messages:[{role:'user',content:prompts[type]}] })
+    });
+    const data = await res.json();
+    if (data.error) throw new Error(data.error.message);
+    lastAiText = data.content?.find(b=>b.type==='text')?.text || '';
+    document.getElementById('ai-label').textContent = labels[type];
+    document.getElementById('ai-text').textContent = lastAiText;
+    if (type !== 'critica') document.getElementById('insert-btn').style.display = 'inline-block';
+  } catch(e) {
+    document.getElementById('ai-label').textContent = 'Errore';
+    document.getElementById('ai-text').textContent = e.message || 'Connessione fallita. Controlla la chiave API.';
+  }
+  setGenBtnsDisabled(false);
+  closeDrawer();
+}
+
+function setGenBtnsDisabled(d) {
+  ['apertura','sviluppo','conclusione','aforisma','critica'].forEach(id => {
+    const b = document.getElementById('btn-'+id);
+    if (b) b.disabled = d;
+  });
+}
+
+function insertAI() {
+  if (!lastAiText) return;
+  const val = editor.value;
+  const sep = val.length > 0 && val[val.length-1] !== '\n' ? '\n\n' : '';
+  editor.value = val + sep + lastAiText;
+  editor.scrollTop = editor.scrollHeight;
+  updateStats(); closeAI(); lastAiText = '';
+}
+function closeAI() {
+  document.getElementById('ai-panel').classList.remove('visible');
+}
+
+// ── SAVE / LOAD ───────────────────────────────────────────────────────────
+let saveTimer;
+function autoSave() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    localStorage.setItem('iqd_draft', JSON.stringify({ titolo: titolo.value, testo: editor.value, genre: currentGenre }));
+    document.getElementById('save-indicator').textContent = 'Salvato';
+    setTimeout(() => { document.getElementById('save-indicator').textContent = ''; }, 2000);
+  }, 1500);
+}
+function saveLocal() {
+  localStorage.setItem('iqd_draft', JSON.stringify({ titolo: titolo.value, testo: editor.value, genre: currentGenre }));
+  showToast('Bozza salvata');
+}
+function loadDraft() {
+  try {
+    const d = JSON.parse(localStorage.getItem('iqd_draft') || '{}');
+    if (d.titolo) titolo.value = d.titolo;
+    if (d.testo) editor.value = d.testo;
+    if (d.genre) { currentGenre = d.genre; document.getElementById('genre-sb').textContent = d.genre.charAt(0).toUpperCase()+d.genre.slice(1); }
+    updateStats();
+  } catch(e) {}
+}
+loadDraft();
+
+// ── UTILITIES ─────────────────────────────────────────────────────────────
+function copyText() {
+  const full = (titolo.value ? titolo.value + '\n\n' : '') + editor.value;
+  navigator.clipboard.writeText(full).then(() => showToast('Testo copiato'));
+}
+function clearAll() {
+  if (editor.value.trim() && !confirm('Cancellare il testo corrente?')) return;
+  editor.value = ''; titolo.value = '';
+  document.querySelectorAll('.chip.used').forEach(c => c.classList.remove('used'));
+  closeAI(); updateStats();
+  localStorage.removeItem('iqd_draft');
+}
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+function toggleSec(hdr) {
+  const body = hdr.nextElementSibling;
+  const collapsed = body.style.display === 'none';
+  body.style.display = collapsed ? '' : 'none';
+  hdr.classList.toggle('collapsed', !collapsed);
+}
+
+// ── MOBILE DRAWER ─────────────────────────────────────────────────────────
+function openDrawer() {
+  document.getElementById('drawer').classList.add('open');
+  document.getElementById('overlay').classList.add('visible');
+}
+function closeDrawer() {
+  document.getElementById('drawer').classList.remove('open');
+  document.getElementById('overlay').classList.remove('visible');
+}
+function mobileTab(tab, btn) {
+  document.querySelectorAll('.bnav-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+function mobileGenerate() {
+  openDrawer();
+  // scroll to AI section
+  setTimeout(() => {
+    const sec = [...document.querySelectorAll('#drawer-content .sec-hdr span')].find(s => s.textContent.includes('Genera'));
+    if (sec) sec.parentElement.scrollIntoView({ behavior:'smooth' });
+  }, 300);
+}
+
+// ── INVIA A CLAUDE.AI ────────────────────────────────────────────────────
+function sendToClaude() {
+  const tit = titolo.value.trim();
+  const txt = editor.value.trim();
+  if (!txt && !tit) { showToast('Scrivi qualcosa prima'); return; }
+
+  const genre = currentGenre;
+  const usedChips = [...document.querySelectorAll('.chip.used')].map(c => c.textContent).join(', ');
+
+  let prompt = `Sei il mio assistente editoriale. Analizza e migliora il seguente testo secondo il mio stile (Idealismo Quantico Dialogico, registro accademico-saggistico, aforismi con struttura "negazione dell'ovvio + affermazione del vero", riferimenti a Hayek, Voegelin, tradizione cattolica siciliana).\n\n`;
+  prompt += `Genere: ${genre}\n`;
+  if (usedChips) prompt += `Nuclei IQD attivi: ${usedChips}\n`;
+  prompt += `\n`;
+  if (tit) prompt += `Titolo: ${tit}\n\n`;
+  prompt += `Testo:\n${txt}\n\n`;
+  prompt += `Fornisci: 1) voto /10 con motivazione, 2) tre miglioramenti concreti, 3) una versione migliorata dell'apertura.`;
+
+  // Copia negli appunti e apre Claude.ai
+  navigator.clipboard.writeText(prompt).then(() => {
+    showToast('Testo copiato — incollalo su Claude.ai');
+    setTimeout(() => {
+      window.open('https://claude.ai/new', '_blank');
+    }, 800);
+  }).catch(() => {
+    // Fallback: apre Claude.ai con istruzioni
+    window.open('https://claude.ai/new', '_blank');
+    showToast('Apri Claude.ai e incolla il testo');
+  });
+}
+
+// ── SERVICE WORKER ────────────────────────────────────────────────────────
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>

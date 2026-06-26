@@ -1,0 +1,58 @@
+{
+  "name": "IQD Scrittura — Antonino Sala",
+  "short_name": "IQD Scrittura",
+  "description": "Ambiente di scrittura filosofica secondo i principi dell'Idealismo Quantico Dialogico",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0f0f0d",
+  "theme_color": "#1a1a18",
+  "lang": "it",
+  "categories": ["productivity", "education"],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "icons/screenshot-desktop.png",
+      "sizes": "1280x720",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "IQD Scrittura su desktop"
+    },
+    {
+      "src": "icons/screenshot-mobile.png",
+      "sizes": "390x844",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "IQD Scrittura su smartphone"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Nuovo saggio",
+      "short_name": "Saggio",
+      "description": "Inizia un nuovo saggio",
+      "url": "/?genre=saggio",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Nuovo articolo",
+      "short_name": "Articolo",
+      "description": "Inizia un nuovo articolo",
+      "url": "/?genre=articolo",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}
